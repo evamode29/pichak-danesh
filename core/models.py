@@ -98,7 +98,7 @@ class StudentTask(models.Model):
 class SmsOtpChallenge(models.Model):
     mobile = models.CharField(max_length=11, db_index=True)
     code_hash = models.CharField(max_length=128)
-    session_key = models.CharField(max_length=40)
+    session_key_hash = models.CharField(max_length=64)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     expires_at = models.DateTimeField(db_index=True)
     attempts = models.PositiveSmallIntegerField(default=0)
@@ -108,7 +108,7 @@ class SmsOtpChallenge(models.Model):
         ordering = ["-created_at"]
         indexes = [
             models.Index(fields=["mobile", "created_at"]),
-            models.Index(fields=["session_key", "expires_at"]),
+            models.Index(fields=["session_key_hash", "expires_at"]),
         ]
 
     def __str__(self):
