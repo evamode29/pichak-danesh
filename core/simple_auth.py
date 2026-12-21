@@ -152,7 +152,7 @@ def login_view(request):
                 request.session.pop("sms_otp_challenge_id", None)
                 return render(request, "login.html", _login_context(request, error="کد منقضی شده است؛ دوباره درخواست کد بده."))
 
-            code = (request.POST.get("otp_code") or "").strip()
+            code = (request.POST.get("otp_code") or "").strip().translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789"))
             if not (code.isdigit() and len(code) == 6) or not check_password(code, challenge.code_hash):
                 challenge.attempts += 1
                 if challenge.attempts >= OTP_MAX_ATTEMPTS:
