@@ -107,8 +107,8 @@ class SmsOtpChallenge(models.Model):
     class Meta:
         ordering = ["-created_at"]
         indexes = [
-            models.Index(fields=["mobile", "created_at"]),
-            models.Index(fields=["session_key_hash", "expires_at"]),
+            models.Index(fields=["mobile", "created_at"], name="core_smsotp_mobile_created_idx"),
+            models.Index(fields=["session_key_hash", "expires_at"], name="core_smsotp_session_exp_idx"),
         ]
 
     def __str__(self):
