@@ -154,7 +154,7 @@ def login_view(request):
             challenge_id = request.session.get("sms_otp_challenge_id")
             challenge = SmsOtpChallenge.objects.filter(
                 pk=challenge_id,
-                session_key=request.session.session_key or "",
+                session_key_hash=_session_key_hash(request.session.session_key),
                 consumed_at__isnull=True,
             ).first() if challenge_id else None
             if not challenge or challenge.expires_at <= timezone.now():
