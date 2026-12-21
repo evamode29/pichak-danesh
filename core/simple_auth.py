@@ -1,10 +1,10 @@
+import hashlib
 import secrets
 from datetime import timedelta
 
 from django.conf import settings
 from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.contrib.auth.hashers import check_password, make_password
-from django.db import transaction
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -19,6 +19,10 @@ OTP_LIFETIME = timedelta(minutes=5)
 OTP_RESEND_WAIT = timedelta(seconds=60)
 OTP_HOURLY_LIMIT = 5
 OTP_MAX_ATTEMPTS = 5
+
+
+def _session_key_hash(session_key):
+    return hashlib.sha256((session_key or "").encode("utf-8")).hexdigest()
 
 
 def _user_for_identifier(identifier):
@@ -62,7 +66,11 @@ def _user_for_mobile(mobile):
     unique_users = {user.pk: user for user in candidates}
     if len(unique_users) != 1:
         return None
-    return next(iter(unique_users.values()))
+    user = next(iter(unique_users.values()))
+    profile = UserProfile.objects.filter(user=user).first()
+    if profile and not profile.is_active_profile:
+        return None
+    return user
 
 
 def _login_redirect(request, user):
@@ -81,7 +89,7 @@ def _login_context(request, error=None, success=None):
     challenge_id = request.session.get("sms_otp_challenge_id")
     pending = SmsOtpChallenge.objects.filter(
         pk=challenge_id,
-        session_key=request.session.session_key or "",
+        session_key_hash=_session_key_hash(request.session.session_key),
         consumed_at__isnull=True,
         expires_at__gt=timezone.now(),
     ).first() if challenge_id else None
@@ -125,13 +133,14 @@ def login_view(request):
             challenge = SmsOtpChallenge.objects.create(
                 mobile=mobile,
                 code_hash=make_password(code),
-                session_key=request.session.session_key or "",
+                session_key_hash=_session_key_hash(request.session.session_key),
                 expires_at=now + OTP_LIFETIME,
             )
             try:
                 send_verify_code(mobile, code)
             except SmsIrError as exc:
-                challenge.delete()
+                challenge.consumed_at = timezone.now()
+                challenge.save(update_fields=["consumed_at"])
                 return render(request, "login.html", _login_context(request, error=str(exc)))
 
             request.session["sms_otp_challenge_id"] = challenge.pk
