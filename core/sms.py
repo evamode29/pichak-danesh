@@ -8,7 +8,8 @@ class SmsError(Exception):
 
 
 def normalize_mobile(value):
-    digits = "".join(ch for ch in str(value or "") if ch.isdigit())
+    raw = str(value or "").translate(str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789"))
+    digits = "".join(ch for ch in raw if ch.isdigit())
     if digits.startswith("0098"):
         digits = digits[4:]
     elif digits.startswith("98") and len(digits) == 12:

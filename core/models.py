@@ -1,6 +1,8 @@
 from django.contrib.auth import get_user_model
 from django.db import models
 
+
+
 from core.storage import PrivateHomeworkStorage
 
 
@@ -91,3 +93,23 @@ class StudentTask(models.Model):
         ordering = ["student__user__first_name", "student__user__last_name"]
 
     def __str__(self): return f"{self.student} - {self.task}"
+
+
+class SmsOtpChallenge(models.Model):
+    mobile = models.CharField(max_length=11, db_index=True)
+    code_hash = models.CharField(max_length=128)
+    session_key_hash = models.CharField(max_length=64)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    expires_at = models.DateTimeField(db_index=True)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    consumed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["mobile", "created_at"], name="core_smsotp_mobile_created_idx"),
+            models.Index(fields=["session_key_hash", "expires_at"], name="core_smsotp_session_exp_idx"),
+        ]
+
+    def __str__(self):
+        return f"OTP {self.mobile} ({self.created_at:%Y-%m-%d %H:%M})"
