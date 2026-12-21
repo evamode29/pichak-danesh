@@ -69,7 +69,8 @@ class SmsOtpLoginTests(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         send_sms.assert_not_called()
-        self.assertEqual(SmsOtpChallenge.objects.count(), 0)
+        challenge = SmsOtpChallenge.objects.get(mobile="09120000021")
+        self.assertIsNotNone(challenge.consumed_at)
 
     @patch.dict("os.environ", {"SMSIR_OTP_ENABLED": "false"})
     def test_sms_otp_is_disabled_by_default(self):
