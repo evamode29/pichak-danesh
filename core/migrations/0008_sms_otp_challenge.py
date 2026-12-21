@@ -15,7 +15,7 @@ class Migration(migrations.Migration):
                 ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
                 ("mobile", models.CharField(db_index=True, max_length=11)),
                 ("code_hash", models.CharField(max_length=128)),
-                ("session_key", models.CharField(max_length=40)),
+                ("session_key_hash", models.CharField(max_length=64)),
                 ("created_at", models.DateTimeField(auto_now_add=True, db_index=True)),
                 ("expires_at", models.DateTimeField(db_index=True)),
                 ("attempts", models.PositiveSmallIntegerField(default=0)),
@@ -29,6 +29,6 @@ class Migration(migrations.Migration):
         ),
         migrations.AddIndex(
             model_name="smsotpchallenge",
-            index=models.Index(fields=["session_key", "expires_at"], name="core_smsotp_session_exp_idx"),
+            index=models.Index(fields=["session_key_hash", "expires_at"], name="core_smsotp_session_exp_idx"),
         ),
     ]
