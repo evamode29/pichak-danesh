@@ -108,7 +108,7 @@
     {% csrf_token %}
     <input type="hidden" name="action" value="send_otp">
     <label class="px-login-label" for="px-otp-mobile">ورود سریع با شماره موبایل
-     <span class="px-login-field"><input id="px-otp-mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" placeholder="مثلاً 09123456789" pattern="[0-9۰-۹+()\\- ]{10,16}" required></span>
+     <span class="px-login-field"><input id="px-otp-mobile" name="mobile" type="tel" inputmode="tel" autocomplete="tel" placeholder="مثلاً 09123456789" pattern="[0-9۰-۹+() ]{10,16}" required></span>
     </label>
     <button type="submit" class="px-login-submit">دریافت کد ورود پیامکی <span aria-hidden="true">←</span></button>
    </form>
