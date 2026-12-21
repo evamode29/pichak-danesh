@@ -32,7 +32,7 @@ def send_verify_code(mobile, code):
         data=json.dumps(payload).encode("utf-8"),
         headers={
             "Content-Type": "application/json",
-            "Accept": "application/json",
+            "Accept": "text/plain",
             "x-api-key": api_key,
         },
         method="POST",
